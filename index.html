@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AZALEA & INSYIRAH — My Dream Mansion</title>
+<style>
+:root{--ink:#261d38;--pink:#ee9bc4;--lav:#b9a4df;--glass:#fff8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bc8d9;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;color:white}
+#world{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}
+#top{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+.brand,.hud,.mission,.toolbar button,.controls button,.hint{background:#211a32eF;border:1px solid #ffffff25;box-shadow:0 5px 20px #17102430;backdrop-filter:blur(10px)}
+.brand{padding:8px 13px;border-radius:17px;min-width:190px}.brand b{display:block;font-size:13px;letter-spacing:.6px}.brand small{color:#f2b6d1;font-size:10px;letter-spacing:1px}
+.toolbar{display:flex;gap:5px;flex-wrap:wrap;pointer-events:auto}.toolbar button{cursor:pointer;transition:transform .15s,filter .15s}.toolbar button:hover{filter:brightness(1.15);transform:translateY(-1px)}.toolbar button{border:0;border-radius:30px;color:white;padding:10px 12px;font-weight:750;font-size:11px}
+.hud{margin-left:auto;padding:9px 12px;border-radius:17px;text-align:right;font-size:11px;line-height:1.7;min-width:92px}
+.mission{position:absolute;top:78px;left:12px;padding:10px 13px;border-radius:17px;width:min(280px,48vw);font-size:11px;line-height:1.5}.mission b{color:#ffdc91;font-size:12px}
+#joystick{position:absolute;left:22px;bottom:22px;width:112px;height:112px;border-radius:50%;border:2px solid #ffffff88;background:#ffffff22;display:grid;place-items:center;touch-action:none}
+#stick{width:47px;height:47px;border-radius:50%;background:linear-gradient(145deg,#ffd1e5,#d66ca7);border:2px solid white;box-shadow:0 3px 12px #40213c66}
+.controls{position:absolute;right:16px;bottom:24px;display:grid;grid-template-columns:repeat(2,78px);gap:8px}
+.controls button{border:0;border-radius:22px;color:white;padding:14px 5px;font-size:11px;font-weight:800;min-height:55px}
+.controls button.primary{background:linear-gradient(140deg,#f3a5c9,#a86bd2)}
+.hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);border-radius:30px;padding:9px 14px;font-size:11px;white-space:nowrap;max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+#modal{display:none;position:absolute;inset:0;background:#130e20a8;align-items:center;justify-content:center;padding:14px}
+.sheet{width:min(540px,94vw);max-height:86vh;overflow:auto;background:linear-gradient(145deg,#302442,#1d182d);border:1px solid #ffffff35;border-radius:23px;padding:17px;box-shadow:0 20px 60px #100a1b99}
+.sheet h2{font-size:18px;margin:0 0 5px}.sheet p{font-size:12px;color:#e6dbea;margin:0 0 12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice{border:1px solid #ffffff28;background:#ffffff12;color:white;border-radius:14px;padding:11px;text-align:left;min-height:56px;font-weight:700;font-size:12px}
+.choice small{display:block;color:#dfcfe5;font-weight:400;font-size:10px;margin-top:4px}
+.rowbtn{display:flex;gap:8px;margin-top:12px}.rowbtn button{flex:1;border:0;border-radius:14px;padding:11px;color:white;background:#6d527e;font-weight:800}
+.rowbtn .go{background:linear-gradient(130deg,#ef9bc2,#a46bd2)}
+#toast{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);background:#211a32ed;border:1px solid #ffffff44;padding:12px 18px;border-radius:18px;font-size:12px;display:none;text-align:center;max-width:85vw;z-index:8}
+#sound{position:absolute;right:14px;top:78px;background:#211a32eF;border:0;border-radius:30px;color:white;padding:8px 11px;font-weight:700}
+@media(max-width:760px){.brand{min-width:135px}.brand b{font-size:10px}.brand small{font-size:8px}.toolbar button{padding:7px 8px;font-size:9px}.hud{font-size:9px;min-width:76px}.mission{top:88px;width:44vw;font-size:10px}.hint{bottom:145px;max-width:70vw;font-size:10px}}@media(max-height:470px){.mission{top:72px;width:220px}.brand{padding:6px 9px}.brand b{font-size:11px}.brand small{font-size:8px}.toolbar button{padding:8px;font-size:9px}.hud{padding:6px 8px}.controls{grid-template-columns:repeat(2,68px);right:10px;bottom:12px;gap:5px}.controls button{min-height:44px;padding:8px 3px;font-size:10px}#joystick{width:92px;height:92px;left:12px;bottom:12px}#stick{width:40px;height:40px}.hint{bottom:14px;font-size:9px}.sheet{padding:12px}.choice{padding:8px;min-height:45px}}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div id="top">
+ <div class="brand"><b>✦ AZALEA & INSYIRAH</b><small>MY DREAM MANSION · LIFE SIMULATION</small></div>
+ <div class="toolbar">
+  <button data-panel="map">🗺️ PETA</button><button id="cameraReset">🎥 KAMERA</button><button id="doorBtn">🚪 PINTU</button><button data-panel="wardrobe">👗 OUTFIT</button><button data-panel="bag">🎒 TAS</button><button data-panel="mission">📜 MISI</button><button data-panel="decor">🏡 RUMAH</button>
+ </div>
+ <div class="hud"><b>🪙 <span id="coins">0</span>　⭐ <span id="stars">0</span></b><br><span id="clock">08:00 · PAGI</span><br>RUMAH 1 LANTAI</div>
+</div>
+<div class="mission"><b>MISI AKTIF</b><br><span id="missionText">Selesaikan 5 aktivitas seru!</span><br><span id="progress">0 / 5 aktivitas</span></div>
+<button id="sound">🔊 SUARA: ON</button>
+<div id="joystick"><div id="stick"></div></div>
+<div class="controls"><button id="run">🏃 LARI</button><button id="jump">⬆ LOMPAT</button><button class="primary" id="act">✦ AKSI</button><button id="call">💗 PANGGIL</button></div>
+<div class="hint" id="hint">Jelajahi rumah dan taman, lalu dekati wahana untuk bermain ✦</div>
+<div id="toast"></div>
+<div id="modal"><div class="sheet"><h2 id="modalTitle">Aktivitas</h2><p id="modalDesc"></p><div class="grid" id="modalGrid"></div><div class="rowbtn"><button id="close">TUTUP</button><button class="go" id="modalAction">MULAI</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+if(!window.THREE){$('hint').textContent='Three.js gagal dimuat. Periksa koneksi internet lalu refresh.';return;}
+const SAVE='azaleaMansionOneStorey_v3';let saved={};try{saved=JSON.parse(localStorage.getItem(SAVE)||'{}')}catch(e){}
+let coins=saved.coins||0,stars=saved.stars||0,completed=new Set(saved.completed||[]),outfit=saved.outfit||0,inventory=saved.inventory||['📱 Ponsel','📔 Album kenangan','🎀 Pita rambut'],soundOn=true,bgmOn=false,bgm=null;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc9dc);scene.fog=new THREE.Fog(0x9dc9dc,65,145);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,240);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('world').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffedf7,0x6d866c,1.75));const sun=new THREE.DirectionalLight(0xffefcf,2.2);sun.position.set(-25,38,22);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={grass:mat(0x72a978),path:mat(0xe9d8c7),wall:mat(0xffeee4),roof:mat(0x8d719e),pink:mat(0xee9dc3),lav:mat(0xb6a0dc),mint:mat(0x9bd9c8),gold:mat(0xd6b46f,.4,.3),wood:mat(0x956b50),dark:mat(0x393148),white:mat(0xfffaf6),blue:mat(0x7dbbd2),water:mat(0x55c7d7,.22,.15),leaf:mat(0x397f50),red:mat(0xd97c79),skin:mat(0xf0c6ae)};
+function mesh(geo,m,x,y,z,group=scene){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
+function box(x,y,z,w,h,d,m,group=scene){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,group)}
+function ball(x,y,z,r,m,group=scene){return mesh(new THREE.SphereGeometry(r,18,14),m,x,y,z,group)}
+function cyl(x,y,z,r,h,m,group=scene){return mesh(new THREE.CylinderGeometry(r,r,h,20),m,x,y,z,group)}
+function tag(text,color='#fff0d0'){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.fillStyle='#241b35ed';q.strokeStyle='#fff9';q.lineWidth=5;q.beginPath();q.roundRect(7,7,498,114,28);q.fill();q.stroke();q.font='bold 43px system-ui';q.textAlign='center';q.textBaseline='middle';q.fillStyle=color;q.fillText(text,256,65);let t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;let s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(2.8,.7,1);s.renderOrder=20;scene.add(s);return s}
+function tree(x,z,size=1){cyl(x,.75*size,z,.18*size,1.5*size,M.wood);ball(x,1.9*size,z,.9*size,M.leaf);ball(x+.45*size,2.05*size,z+.1,.58*size,M.leaf);ball(x-.42*size,2.0*size,z-.12,.55*size,M.leaf)}
+// World ground and 20 x 20 metre single-storey house. Wall top is exactly 6 m.
+box(0,-.3,0,180,.5,180,M.grass);
+box(0,-.08,-8,20,.16,20,M.path);
+box(0,.05,-8,19.5,.12,19.5,M.white);
+// House walls with large front opening, all on one level.
+box(0,3,-17.8,20,6,.4,M.wall);box(-9.8,3,-8, .4,6,20,M.wall);box(9.8,3,-8,.4,6,20,M.wall);
+box(-6.6,3,1.8,6.8,6,.4,M.wall);box(6.6,3,1.8,6.8,6,.4,M.wall);
+// Roof perimeter only: confirms one 6 m storey while keeping the furnished interior visible.
+box(0,6.05,-18,20.8,.3,.55,M.roof);box(0,6.05,2,20.8,.3,.55,M.roof);
+box(-10,6.05,-8,.55,.3,20.8,M.roof);box(10,6.05,-8,.55,.3,20.8,M.roof);
+// broad front entrance and window frames
+// Entry arch, detailed door leaf, hinges and brass handle
+const doorPivot=new THREE.Group();doorPivot.position.set(-1.35,.15,1.48);scene.add(doorPivot);box(1.35,2.35,0,2.7,4.7,.18,M.wood,doorPivot);box(1.35,2.35,.11,2.42,4.42,.035,M.gold,doorPivot);box(1.35,2.35,.14,2.25,4.25,.035,M.wood,doorPivot);cyl(2.42,2.25,.28,.07,.08,M.gold,doorPivot);let doorOpen=false;function toggleDoor(){if(Math.hypot(player.position.x,player.position.z-2.8)>5){toast('Dekati pintu depan untuk membuka atau menutupnya.');return;}doorOpen=!doorOpen;doorPivot.rotation.y=doorOpen?-1.18:0;$('doorBtn').textContent=doorOpen?'🚪 TUTUP PINTU':'🚪 PINTU';toast(doorOpen?'Pintu rumah dibuka ✨':'Pintu rumah ditutup');beep(doorOpen?740:420,.18)}box(-1.35,2.55,1.52,.22,5.1,.3,M.gold);box(1.35,2.55,1.52,.22,5.1,.3,M.gold);box(0,5.05,1.52,2.9,.22,.3,M.gold);box(-6,3,-17.55,3.2,2.4,.12,M.blue);box(6,3,-17.55,3.2,2.4,.12,M.blue);
+box(0,.12,3.2,8,.18,4,M.path);
+// Room zoning through rugs and furniture, no tall dividing wall blocking sight.
+function furniture(x,z,w,h,d,color,name){box(x,h/2,z,w,h,d,color);let s=tag(name);s.scale.set(2.2,.55,1);s.position.set(x,h+1.3,z);named.push(s);return {x,z,w,d}}
+const named=[],solid=[];
+function addFurniture(x,z,w,h,d,color,name){let o=furniture(x,z,w,h,d,color,name);solid.push(o);return o}
+function rug(x,z,r,color){let o=mesh(new THREE.CircleGeometry(r,36),color,x,.025,z);o.rotation.x=-Math.PI/2}
+rug(-6,-11,3,M.pink);rug(0,-5,3,M.lav);rug(6,-11,2.8,M.mint);rug(-6,-3,2.5,M.lav);rug(6,-3,2.5,M.pink);
+// Living room
+addFurniture(-6,-12,4.5,.8,1.4,M.pink,'SOFA KELUARGA');addFurniture(-6,-9,2.8,.45,1.6,M.gold,'MEJA TAMU');
+for(let x of [-8,-4]){cyl(x,.55,-9,.3,1.1,M.white);ball(x,1.2,-9,.22,M.pink)}
+// Kitchen island, stove, fridge
+addFurniture(0,-15,5,.95,1.4,M.white,'MEJA DAPUR');box(-1,1.05,-15,.7,.12,.7,M.dark);box(1,1.05,-15,.7,.12,.7,M.dark);
+addFurniture(-2.5,-11.5,1.3,2.1,1.2,M.mint,'KULKAS');addFurniture(2.5,-11.5,1.4,1.1,1.2,M.pink,'OVEN');
+for(let x of [-1.3,0,1.3]){cyl(x,1.1,-14.8,.22,.12,M.dark);cyl(x,1.28,-14.8,.1,.25,M.gold)}
+// Dining table + four chairs
+addFurniture(6,-14,3.5,.9,1.6,M.wood,'MEJA MAKAN');for(let x of [4.5,7.5])for(let z of [-15.4,-12.6])addFurniture(x,z,.65,.85,.65,M.lav,'KURSI MAKAN');
+// Bedrooms, vanity and wardrobe
+addFurniture(-6,-4,4.1,.7,2.7,M.white,'KASUR AZALEA');box(-6,.82,-5.1,4,.2,.4,M.pink);addFurniture(-8.5,-.1,1.1,2.2,.6,M.wood,'LEMARI AZALEA');addFurniture(-4,-.1,1.5,.9,.65,M.lav,'MEJA MAKEUP');
+addFurniture(6,-4,3.7,.7,2.5,M.mint,'KASUR INSYIRAH');addFurniture(8,-.1,1.1,2.1,.6,M.wood,'LEMARI INSYIRAH');
+// Study / game / cinema
+addFurniture(0,-1,3.6,.9,1.0,M.wood,'MEJA BELAJAR');addFurniture(6,0,3.2,.85,1.2,M.pink,'MEJA GAME');addFurniture(0,-7,4,.7,1.1,M.dark,'SOFA BIOSKOP');box(0,2,-9.1,4,2,.12,M.dark);
+for(let x of [-9,9]){cyl(x,.6,-15,.18,1.2,M.wood);ball(x,1.35,-15,.45,M.leaf)}
+// Decor ceiling lights and wall art
+for(let x of [-6,0,6]){cyl(x,5.6,-8,.32,.1,M.gold);ball(x,5.35,-8,.22,M.pink)}
+for(let x of [-8,0,8]){box(x,3.5,1.56,1.5,1.2,.12,M.gold);box(x,3.5,1.48,1.25,.95,.1,[M.pink,M.mint,M.lav][(x+8)/8])}
+// Outside wide garden / activity park
+box(0,-.03,20,55,.1,52,M.grass);box(0,.015,8,15,.12,7,M.path);box(0,.02,37,24,.12,3,M.path);
+for(let i=0;i<48;i++){let x=-24+(i%16)*3.2,z=12+Math.floor(i/16)*18;ball(x,.24,z,.2,[M.pink,M.lav,M.gold,M.mint][i%4])}
+for(let [x,z] of [[-24,8],[24,8],[-24,38],[24,38],[-22,25],[22,25]])tree(x,z,1.25);
+// Slide: ladder steps and long slide ramp
+box(-13,1.8,17,2.6,.3,2.6,M.lav);box(-13,3,17,1.1,2.6,.18,M.gold);box(-13,2.1,19,1.3,.18,4.5,M.pink);
+for(let i=0;i<6;i++)box(-14.1+i*.36,.35+i*.38,15.7,.3,.12,.55,M.gold);
+// Swing set with real swinging seat pivot
+box(-5,4,18,5,.2,.2,M.gold);for(let x of [-7.3,-2.7])box(x,2,18,.18,4,.18,M.gold);
+const swingPivot=new THREE.Group();scene.add(swingPivot);swingPivot.position.set(-5,3.9,18);box(0,-1.25,0,.12,2.5,.12,M.gold,swingPivot);box(0,-2.5,0,1.1,.16,.6,M.pink,swingPivot);
+// Trampoline
+cyl(2,.35,18,2,.5,M.blue);const trampoline=mesh(new THREE.CylinderGeometry(1.75,1.75,.12,32),M.dark,2,.64,18); 
+// Carousel
+cyl(9,.45,18,1.5,.3,M.gold);cyl(9,1.3,18,.16,1.6,M.pink);const carousel=new THREE.Group();scene.add(carousel);
+for(let i=0;i<4;i++){let a=i*Math.PI/2;box(9+Math.cos(a)*1,1.0,18+Math.sin(a)*1,.6,.65,.6,[M.mint,M.lav,M.pink,M.blue][i])}
+// Climbing net / monkey bars
+for(let x of [-17,-14])box(x,1.8,27,.16,3.6,.16,M.gold);box(-15.5,3.5,27,3.3,.16,.16,M.gold);for(let i=0;i<7;i++)box(-16.7+i*.4,3.1,27,.08,.08,.08,M.pink);
+// Sandpit
+box(-6,.18,28,5,.35,4,M.gold);box(-6,.38,28,4.5,.08,3.5,M.path);for(let i=0;i<6;i++)box(-7.8+i*.7,.72,28,.5,.65,.5,[M.pink,M.blue,M.mint,M.lav,M.gold,M.red][i]);
+// Basketball court, hoop and ball
+box(5,.04,29,11,.1,9,M.path);box(10,2.1,27,.18,4,.18,M.wood);box(10,3.6,27,.12,1.3,1.5,M.white);cyl(10,2.95,26.25,.55,.12,M.red);const ballObj=ball(6,.32,31,.32,M.red);
+// Pool + deck + lounge chairs
+box(0,.08,43,17,.2,11,M.path);box(0,.16,43,12,.18,7,M.water);for(let x of [-6.4,6.4])for(let z of [39.5,46.5])cyl(x,.3,z,.22,.5,M.gold);
+addFurniture(-10,43,2.8,.5,1.3,M.pink,'KURSI SANTAI');addFurniture(10,43,2.8,.5,1.3,M.mint,'KURSI SANTAI');
+// Picnic pavilion
+for(let x of [-15,15])for(let z of [39,45])cyl(x,1.6,z,.14,3.2,M.wood);box(0,3.25,42,31,.25,8,M.lav);addFurniture(0,40,4,.8,1.5,M.wood,'MEJA PIKNIK');
+// Flowers and benches
+for(let i=0;i<24;i++){let x=-26+(i%12)*4.7,z=10+Math.floor(i/12)*39;tree(x,z,.65)}
+// Characters: recognizable stylized dolls, visible names above heads
+function character(isMain){
+ const g=new THREE.Group(),skin=mat(isMain?0xf7d7c5:0xeac5b8),hair=mat(isMain?0x302333:0x49344f),dress=mat(isMain?[0xf19bc2,0xe7a2c8,0xc7a2e4,0xf2d3a2][outfit%4]:0xa996d5),shoe=mat(isMain?0x67445d:0x554d79),eye=mat(isMain?0x4b2945:0x3a315b),iris=mat(isMain?0x8b4c83:0x5a83b9),white=mat(0xfffaf6),lip=mat(0xb65f79),gold=mat(0xd6b46f,.38,.35);
+ const part=(geo,m,x,y,z,sx=1,sy=1,sz=1,parent=g)=>{let o=mesh(geo,m,x,y,z,parent);o.scale.set(sx,sy,sz);return o};
+ // Silhouette: head, neck, fitted bodice, layered skirt and shoes.
+ part(new THREE.CapsuleGeometry(.22,.42,5,12),dress,0,1.12,0,1.08,1,1);
+ part(new THREE.ConeGeometry(.49,.68,32),dress,0,.72,0,1.08,.92,1);
+ part(new THREE.CylinderGeometry(.22,.32,.12,24),gold,0,.43,0);
+ part(new THREE.CylinderGeometry(.12,.14,.18,16),skin,0,1.58,0);
+ part(new THREE.SphereGeometry(.345,32,24),skin,0,1.91,.035,1,1.08,.96);
+ // Long hair cap and flowing back locks; fringe segments frame the face.
+ part(new THREE.SphereGeometry(.385,32,22,0,Math.PI*2,0,Math.PI*.72),hair,0,2.08,-.045,1.08,1.02,1);
+ part(new THREE.CapsuleGeometry(.19,.62,6,12),hair,-.29,1.73,-.12,.9,1.05,.82).rotation.z=-.08;
+ part(new THREE.CapsuleGeometry(.19,.62,6,12),hair,.29,1.73,-.12,.9,1.05,.82).rotation.z=.08;
+ part(new THREE.SphereGeometry(.18,20,14),hair,-.19,2.03,.255,1.05,.8,.55);
+ part(new THREE.SphereGeometry(.18,20,14),hair,.02,2.07,.27,1.1,.78,.55);
+ part(new THREE.SphereGeometry(.16,20,14),hair,.21,2.02,.25,1.05,.8,.55);
+ // Anime eyes with colored iris, highlights, brows and small smile.
+ for(let side of [-1,1]){
+  part(new THREE.SphereGeometry(.105,18,14),white,side*.132,1.91,.345,1,.88,.42);
+  part(new THREE.SphereGeometry(.061,16,12),iris,side*.132,1.91,.378,1,1,.48);
+  part(new THREE.SphereGeometry(.035,14,10),eye,side*.132,1.91,.397,1,1,.45);
+  part(new THREE.SphereGeometry(.018,10,8),white,side*.15,1.935,.411);
+  part(new THREE.CapsuleGeometry(.018,.13,3,8),hair,side*.132,2.035,.34,1,.8,1).rotation.z=side*.13;
+ }
+ part(new THREE.SphereGeometry(.025,10,8),lip,0,1.765,.365,1.2,.55,.5);
+ // Articulated arms and legs: pivots are animated in the update loop.
+ const arms=[],legs=[];
+ for(let side of [-1,1]){
+  let arm=new THREE.Group();arm.position.set(side*.29,1.36,0);g.add(arm);
+  part(new THREE.CapsuleGeometry(.075,.34,5,10),skin,side*.04,-.22,.015,1,1,1,arm);
+  part(new THREE.SphereGeometry(.085,14,10),skin,side*.04,-.43,.035,1,1,1,arm);arms.push(arm);
+  let leg=new THREE.Group();leg.position.set(side*.12,.34,0);g.add(leg);
+  part(new THREE.CapsuleGeometry(.095,.28,5,10),skin,0,-.18,0,1,1,1,leg);
+  part(new THREE.BoxGeometry(.19,.12,.32),shoe,0,-.39,.07,1,1,1,leg);legs.push(leg);
+ }
+ // Signature hair bow/flower, small gold ring detail.
+ const accent=isMain?M.pink:M.lav;part(new THREE.SphereGeometry(.115,18,12),accent,isMain?-.31:.31,2.25,.015,1.15,.72,.85);
+ part(new THREE.TorusGeometry(.12,.026,8,24),gold,isMain?-.31:.31,2.25,.015);
+ g.userData.dress=dress;g.userData.arms=arms;g.userData.legs=legs;g.userData.isMain=isMain;return g;
+}
+const player=character(true);player.position.set(0,0,3.8);scene.add(player);
+const friend=character(false);friend.scale.setScalar(.92);friend.position.set(-1.5,0,5);scene.add(friend);
+const playerName=tag('AZALEA · MC','#ffe5f1'),friendName=tag('INSYIRAH · TEMAN','#e2d7ff');
+const stations=[
+ {id:'kitchen',name:'Dapur memasak',x:0,z:-15,kind:'cooking',desc:'Masak pancake stroberi bersama INSYIRAH.'},
+ {id:'makeup',name:'Meja makeup',x:-4,z:-.1,kind:'beauty',desc:'Pilih riasan dan aksesori AZALEA.'},
+ {id:'bed',name:'Kamar tidur',x:-6,z:-4,kind:'tidy',desc:'Rapikan tempat tidur dan kamar.'},
+ {id:'gaming',name:'Game room',x:6,z:0,kind:'memory',desc:'Mainkan tantangan urutan warna.'},
+ {id:'cinema',name:'Bioskop mini',x:0,z:-7,kind:'quiz',desc:'Pilih film dan siapkan popcorn.'},
+ {id:'slide',name:'Perosotan',x:-13,z:19,kind:'slide',desc:'Naik tangga lalu meluncur.'},
+ {id:'swing',name:'Ayunan',x:-5,z:18,kind:'swing',desc:'Atur timing ayunan agar mendapat skor.'},
+ {id:'trampoline',name:'Trampolin',x:2,z:18,kind:'bounce',desc:'Ketuk saat karakter mendarat untuk combo.'},
+ {id:'carousel',name:'Komidi putar',x:9,z:18,kind:'ride',desc:'Naik dan putar komidi putar.'},
+ {id:'climb',name:'Panjat jaring',x:-15.5,z:27,kind:'climb',desc:'Panjat sampai puncak dengan tombol.'},
+ {id:'sand',name:'Kotak pasir',x:-6,z:28,kind:'sand',desc:'Bangun istana pasir dari balok.'},
+ {id:'basket',name:'Basket mini',x:6,z:31,kind:'basket',desc:'Arahkan dan lempar bola ke ring.'},
+ {id:'pool',name:'Kolam renang',x:0,z:43,kind:'swim',desc:'Berenang sampai pelampung.'},
+ {id:'picnic',name:'Meja piknik',x:0,z:40,kind:'picnic',desc:'Susun bekal piknik.'}
+];
+const stationTags=stations.map(s=>{let t=tag(s.name,'#fff0c9');t.scale.set(2.3,.56,1);t.position.set(s.x,3.1,s.z);return t});
+const rings=stations.map(s=>{let o=mesh(new THREE.TorusGeometry(.65,.075,8,28),M.gold,s.x,.18,s.z);o.rotation.x=Math.PI/2;return o});
+let nearest=-1,coinsToday=0,task=null,step=0,taskScore=0,taskData=null;
+function save(){localStorage.setItem(SAVE,JSON.stringify({coins,stars,completed:[...completed],outfit,inventory}));$('coins').textContent=coins;$('stars').textContent=stars;$('progress').textContent=completed.size+' / 5 aktivitas'}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',1700)}
+function beep(freq=660,dur=.12){if(!soundOn)return;try{let C=window.AudioContext||window.webkitAudioContext;let c=beep.ctx||(beep.ctx=new C());let o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.055,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur)}catch(e){}}
+function animateCharacter(kind){player.userData.action=kind;player.userData.actionTime=performance.now();friend.userData.action=kind;friend.userData.actionTime=performance.now()}
+function openPanel(title,desc,choices,callback,actionLabel='PILIH'){ $('modalTitle').textContent=title;$('modalDesc').textContent=desc;let grid=$('modalGrid');grid.innerHTML='';choices.forEach((c,i)=>{let b=document.createElement('button');b.className='choice';b.innerHTML=c.label+(c.sub?'<small>'+c.sub+'</small>':'');b.onclick=()=>{beep(520+i*70);callback(i)};grid.appendChild(b)});$('modalAction').textContent=actionLabel;$('modalAction').onclick=()=>callback(typeof current!=='undefined'?current:0);$('modal').style.display='flex'}
+function finish(id,label){if(!completed.has(id)){completed.add(id);coins+=15;stars++;inventory.push('Kenangan: '+label);save();toast('Berhasil! '+label+' · +15 koin ⭐');}else toast('Aktivitas ini sudah selesai hari ini.');beep(880,.2);animateCharacter('celebrate');}
+function activity(st){
+ task=st;step=0;taskScore=0;animateCharacter('ready');
+ const defs={
+ cooking:['🍓 Stroberi','🥞 Adonan pancake','🍯 Sirup madu'],
+ beauty:['🌸 Soft pink','💜 Lavender','✨ Glam gold'],
+ tidy:['🧺 Angkat pakaian','🛏️ Rapikan selimut','🧸 Susun boneka'],
+ memory:['🔴 Merah','🟡 Kuning','🔵 Biru'],
+ quiz:['🎬 Animasi','🍿 Siapkan popcorn','🛋️ Duduk nyaman'],
+ slide:['🪜 Naiki tangga','🧍 Berdiri di puncak','🛝 Meluncur!'],
+ swing:['⬅️ Ayun ke belakang','⏱️ Ketuk saat tengah','➡️ Ayun ke depan'],
+ bounce:['⬇️ Siap mendarat','⬆️ LOMPAT!','⬆️ LOMPAT LAGI!'],
+ ride:['🎠 Naik komidi putar','🎡 Putar 3 kali','👋 Lambaikan tangan'],
+ climb:['🧗 Pegang pijakan','⬆️ Naik satu tingkat','🏁 Sentuh puncak'],
+ sand:['🧱 Letakkan balok dasar','🏰 Bangun menara','🚩 Pasang bendera'],
+ basket:['🎯 Arahkan bola','🏀 LEMPAR!','👏 Ambil bola kembali'],
+ swim:['🏊 Masuk ke air','💦 Kayuh 3 kali','🛟 Sentuh pelampung'],
+ picnic:['🥪 Letakkan sandwich','🍓 Tambahkan buah','🧃 Tuang minuman']
+ };
+ const lines=defs[st.kind]||defs.cooking;
+ let current=0;
+ function draw(){
+  let labels=lines.map((v,i)=>({label:v,sub:i===current?'Sentuh untuk melakukan tahap ini':'Tahap '+(i+1)}));
+  openPanel(st.name,st.desc+' Tahap '+(current+1)+' dari 3. Selesaikan semua langkah untuk memperoleh reward.',labels,(i)=>{
+   if(i!==current){toast('Kerjakan tahap sesuai urutan ya!');beep(190);return;}
+   taskScore++;animateCharacter(st.kind);visibleAction(st.kind,current);
+   if(current<2){current++;draw();toast('Bagus! Tahap berikutnya.');}
+   else{$('modal').style.display='none';finish(st.id,st.name);task=null;}
+  },'KERJAKAN');
+ }
+ draw();
+}
+function visibleAction(kind,n){
+ // animated props/character make actions visible, not just points
+ if(kind==='swing')swingPivot.rotation.x=-.65+Math.random()*.35;
+ if(kind==='ride')carousel.rotation.y+=Math.PI/2;
+ if(kind==='bounce'){player.position.y=1.2;setTimeout(()=>player.position.y=0,450);trampoline.scale.y=1.3;setTimeout(()=>trampoline.scale.y=1,350)}
+ if(kind==='basket'){ballObj.position.set(8,2,29);setTimeout(()=>ballObj.position.set(6,.32,31),650)}
+ if(kind==='slide'){player.position.set(-13,0,19.8);setTimeout(()=>player.position.set(-13,0,22.3),500)}
+ if(kind==='climb')player.position.y=Math.min(2.5,player.position.y+.7);
+ if(kind==='swim')player.position.z+=.3;
+ if(kind==='sand')box(-6+(Math.random()-.5)*1.8,.7+Math.random()*.3,28+(Math.random()-.5)*1.8,.45,.5,.45,M.pink);
+ if(kind==='cooking'){ball(0,1.5,-15,.18,[M.pink,M.gold,M.red][n]);}
+ if(kind==='beauty'){player.rotation.y+=.35;}
+ if(kind==='tidy'){player.rotation.y+=.5;}
+ if(kind==='picnic'){ball(n*.35,1.0,40,.2,[M.red,M.gold,M.mint][n]);}
+ if(kind==='memory'||kind==='quiz')player.rotation.y+=.5;
+ if(kind==='slide'||kind==='climb'||kind==='swim')player.position.y=0;
+ beep(600+n*140,.14);
+}
+function panel(name){
+ const close=()=>{$('modal').style.display='none'};
+ if(name==='map'){openPanel('PETA MANSION','Pilih area untuk berpindah cepat.',stations.map(s=>({label:'📍 '+s.name,sub:'Pergi ke lokasi'})),i=>{player.position.set(stations[i].x,0,stations[i].z+2);close();toast('Menuju '+stations[i].name)},'PERGI');return}
+ if(name==='wardrobe'){openPanel('LEMARI OUTFIT','Ganti gaya AZALEA.',[0,1,2,3].map((n)=>({label:['🌸 Pink princess','💜 Lavender dream','✨ Golden glam','🌷 Garden party'][n],sub:'Pakai outfit ini'})),i=>{outfit=i;player.userData.dress.color.set([0xf19bc2,0xe7a2c8,0xc7a2e4,0xf2d3a2][i]);close();toast('Outfit AZALEA diganti!');save();},'PAKAI');return}
+ if(name==='bag'){openPanel('TAS & KOLEKSI','Barang dan kenangan yang sudah dikumpulkan.',inventory.map(x=>({label:x,sub:'Koleksi milik AZALEA'})).concat([{label:'🎀 Pita rambut',sub:'Aksesori karakter'}]),i=>toast('Koleksi: '+(inventory[i]||'Pita rambut')),'LIHAT');return}
+ if(name==='mission'){openPanel('PAPAN MISI','Selesaikan aktivitas di rumah dan taman.',[{label:'⭐ Selesaikan 5 aktivitas',sub:completed.size+'/5 selesai'},{label:'🪙 Kumpulkan 100 koin',sub:coins+'/100 koin'},{label:'🎠 Mainkan 3 wahana',sub:'Wahana: '+['slide','swing','trampoline','ride','climb','sand','basket'].filter(x=>completed.has(x)).length+'/3'}],i=>toast(i===0?'Lanjutkan aktivitas!':i===1?'Kumpulkan koin dari aktivitas!':'Ayo main di taman!'),'CEK');return}
+ if(name==='decor'){openPanel('RUMAH & DEKORASI','Pilih dekorasi untuk rumah.',[{label:'🌷 Tambah bunga',sub:'Dekorasi taman · 10 koin'},{label:'🛋️ Sofa pastel',sub:'Dekorasi ruang keluarga · 15 koin'},{label:'💡 Lampu hangat',sub:'Dekorasi rumah · 12 koin'}],i=>{let cost=[10,15,12][i];if(coins<cost){toast('Koin belum cukup. Selesaikan aktivitas!');return;}coins-=cost;stars++;save();toast('Dekorasi berhasil dibeli dan dipasang!');if(i===0)for(let k=0;k<5;k++)ball((Math.random()-.5)*20,.35,10+Math.random()*30,.22,M.pink);if(i===1)addFurniture(-6,-12,4.5,.8,1.4,M.pink,'SOFA BARU');if(i===2){cyl(0,5.5,-8,.35,.1,M.gold);ball(0,5.3,-8,.25,M.gold)}close()},'BELI');}
+}
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panel(b.dataset.panel));
+$('close').onclick=()=>$('modal').style.display='none';$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').style.display='none'});
+$('modalAction').onclick=()=>{};
+$('act').onclick=()=>{if(nearest<0){toast('Dekati wahana atau furnitur sampai namanya muncul.');return;}activity(stations[nearest])};
+$('call').onclick=()=>{friend.position.set(player.position.x-1.2,0,player.position.z-1.4);animateCharacter('wave');toast('INSYIRAH datang menemani AZALEA! 💗');beep(740)};
+function startBGM(){if(bgm)return;try{let C=window.AudioContext||window.webkitAudioContext,c=new C(),master=c.createGain();master.gain.value=.24;master.connect(c.destination);let melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,783.99,659.25,587.33,493.88,587.33,659.25,523.25],bass=[130.81,164.81,196,146.83];let timer=setInterval(()=>{if(!bgmOn||c.state==='closed')return;let now=c.currentTime,idx=Math.floor((now*1.25)%melody.length),f=melody[idx];function pluck(freq,when,duration,volume,type='triangle'){let o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,when);g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(volume,when+.025);g.gain.exponentialRampToValueAtTime(.0001,when+duration);o.connect(g);g.connect(master);o.start(when);o.stop(when+duration+.04)}pluck(f,now,.42,.12);if(idx%4===0)pluck(bass[Math.floor(idx/4)%4],now,.85,.075,'sine');},480);bgm={c,master,timer};}catch(e){toast('Audio tidak tersedia di browser ini.')}}
+function stopBGM(){if(!bgm)return;clearInterval(bgm.timer);bgm.c.close();bgm=null}
+$('sound').onclick=()=>{soundOn=!soundOn;bgmOn=soundOn;if(soundOn){startBGM();bgm?.c.resume?.();$('sound').textContent='🎵 MUSIK & SUARA: ON';beep(700)}else{stopBGM();$('sound').textContent='🔇 MUSIK & SUARA: OFF'}};$('doorBtn').onclick=toggleDoor;$('cameraReset').onclick=()=>{yaw=0;pitch=.58;cameraDistance=13;toast('Kamera kembali ke posisi awal')};
+let move={x:0,y:0},running=false,joy=false,cameraDrag=null,yaw=0,pitch=.58,cameraDistance=13;
+renderer.domElement.addEventListener('pointerdown',e=>{if($('modal').style.display==='flex')return;cameraDrag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId);});
+renderer.domElement.addEventListener('pointermove',e=>{if(cameraDrag){let dx=e.clientX-cameraDrag.x,dy=e.clientY-cameraDrag.y;cameraDrag={x:e.clientX,y:e.clientY};yaw-=dx*.006; pitch=clamp(pitch+dy*.004,.12,1.28);}});
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=clamp(cameraDistance+Math.sign(e.deltaY)*1.2,6,22);e.preventDefault();},{passive:false});
+renderer.domElement.addEventListener('pointerup',()=>cameraDrag=null);
+renderer.domElement.addEventListener('pointercancel',()=>cameraDrag=null);
+const joyEl=$('joystick'),stick=$('stick');
+function joyMove(e){let r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,L=Math.hypot(dx,dy),k=Math.min(1,42/(L||1));move.x=dx*k/42;move.y=dy*k/42;stick.style.transform=`translate(${move.x*34}px,${move.y*34}px)`}
+joyEl.addEventListener('pointerdown',e=>{joy=true;joyEl.setPointerCapture(e.pointerId);joyMove(e)});joyEl.addEventListener('pointermove',e=>{if(joy)joyMove(e)});function joyEnd(){joy=false;move={x:0,y:0};stick.style.transform=''}joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+$('run').onpointerdown=()=>running=true;$('run').onpointerup=$('run').onpointerleave=()=>running=false;
+$('jump').onclick=()=>{player.userData.jump=performance.now();beep(800)};
+window.addEventListener('keydown',e=>{if(e.key==='Shift')running=true;if(e.key==='w'||e.key==='ArrowUp')move.y=-1;if(e.key==='s'||e.key==='ArrowDown')move.y=1;if(e.key==='a'||e.key==='ArrowLeft')move.x=-1;if(e.key==='d'||e.key==='ArrowRight')move.x=1;if(e.key===' '){player.userData.jump=performance.now()}});
+window.addEventListener('keyup',e=>{if(e.key==='Shift')running=false;if(['w','s','a','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))move={x:0,y:0}});
+function blocked(x,z){ // house wall bounds, selected large obstacles
+ if(x<-27||x>27||z<-21||z>53)return true;
+ if(x>-10&&x<10&&z>-18&&z<2){if(x<-9.5||x>9.5||z<-17.5)return true;}
+ for(let o of solid){if(Math.abs(x-o.x)<o.w/2+.42&&Math.abs(z-o.z)<o.d/2+.42)return true}
+ return false;
+}
+let last=performance.now(),start=performance.now();
+function update(t){
+ let dt=Math.min(.04,(t-last)/1000);last=t;let speed=(running?7:4)*dt;
+ let dx=move.x, dz=move.y;
+ // movement camera-relative
+ let vx=dx*Math.cos(yaw)+dz*Math.sin(yaw),vz=-dx*Math.sin(yaw)+dz*Math.cos(yaw);
+ let nx=player.position.x+vx*speed,nz=player.position.z+vz*speed;
+ if(!blocked(nx,player.position.z))player.position.x=nx;
+ if(!blocked(player.position.x,nz))player.position.z=nz;
+ if(Math.hypot(dx,dz)>.1){player.rotation.y=Math.atan2(vx,vz);player.userData.walk=t;}
+ if(player.userData.jump){let elapsed=t-player.userData.jump;if(elapsed<650)player.position.y=Math.sin(elapsed/650*Math.PI)*1.2;else{player.position.y=0;player.userData.jump=0}}
+ if(player.userData.action){let age=t-player.userData.actionTime;if(age<900){player.rotation.z=Math.sin(age/90)*.09;player.position.y=Math.max(player.position.y,Math.abs(Math.sin(age/100))*.12)}else{player.rotation.z=0;player.userData.action=''}}
+ // Soft idle + walk cycle on articulated limbs; separate from root locomotion.
+ const moving=Math.hypot(dx,dz)>.1,phase=t*(running?0.016:0.011);
+ [player,friend].forEach((ch,idx)=>{let p=phase+(idx?1.2:0);ch.userData.legs?.forEach((limb,i)=>{limb.rotation.x=moving?Math.sin(p+(i?Math.PI:0))*.58:Math.sin(t*.0018+i)*.035});ch.userData.arms?.forEach((limb,i)=>{limb.rotation.x=moving?Math.sin(p+(i?0:Math.PI))*.42:Math.sin(t*.0015+i)*.025});ch.rotation.z=moving?Math.sin(p)*.035:0;});
+ // friend follow
+ let fx=player.position.x-1.2-friend.position.x,fz=player.position.z-1.5-friend.position.z,fl=Math.hypot(fx,fz);
+ if(fl>2){friend.position.x+=fx/fl*dt*2.8;friend.position.z+=fz/fl*dt*2.8;friend.rotation.y=Math.atan2(fx,fz)}
+ friend.position.y=player.position.y;
+ playerName.position.set(player.position.x,player.position.y+3.05,player.position.z);
+ friendName.position.set(friend.position.x,friend.position.y+3.0,friend.position.z);
+ // Follow camera, stable over shoulder / third person
+ let target=new THREE.Vector3(player.position.x,1.25,player.position.z);
+ let horizontal=Math.cos(pitch)*cameraDistance;let desired=new THREE.Vector3(player.position.x+Math.sin(yaw)*horizontal,1.25+Math.sin(pitch)*cameraDistance,player.position.z+Math.cos(yaw)*horizontal);
+ camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+ nearest=-1;let best=4.3;
+ stations.forEach((s,i)=>{let d=Math.hypot(player.position.x-s.x,player.position.z-s.z);rings[i].material=M.gold;if(d<best){best=d;nearest=i}});
+ let nearDoor=Math.hypot(player.position.x,player.position.z-2.8)<4.5;$('hint').textContent=nearDoor?'🚪 Dekat pintu · klik tombol PINTU untuk '+(doorOpen?'menutup':'membuka'):nearest>=0?'✦ '+stations[nearest].name+' · tekan AKSI untuk bermain':'Seret layar untuk orbit kamera · scroll untuk zoom · jelajahi mansion ✦';
+ $('clock').textContent='08:'+String(Math.floor((t-start)/18000)%60).padStart(2,'0')+' · PAGI';
+ swingPivot.rotation.x=Math.sin(t/420)*.48;carousel.rotation.y+=dt*.25;
+}
+function loop(t){requestAnimationFrame(loop);update(t);renderer.render(scene,camera)}
+requestAnimationFrame(loop);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}window.addEventListener('resize',resize);
+save();$('progress').textContent=completed.size+' / 5 aktivitas';
+})();
+</script>
+</body></html>
